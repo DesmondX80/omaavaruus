@@ -49,9 +49,12 @@ function drawKp(svg,w) {
   svg.append(svgEl('text',{x:x(now)+3,y:T+4,fill:'#5ed6ff','font-size':9},'nyt'));
 }
 const moonText=h=>`Kuu ${Math.round(h.moon_illumination*100)} % valaistu, ${h.moon_alt>0?'horisontin yläpuolella':'horisontin alapuolella'}`;
-// Valitun tunnin arvio aikajanan yläpuolella; tekijät näkyvät Mistä arvio syntyy -kortissa.
-// Kuluva tunti on aikajanan ensimmäinen palkki, ja sen arvio alkaa sanalla Nyt.
-const hourTitle = h => `${h.time_tag===hours[0]?.time_tag?'Nyt':`Klo ${hhmm(h.time_tag)}`}: ${h.chance ?? 'ei Kp-ennustetta'}`;
+// Kuluva tunti on aikajanan ensimmäinen palkki. Sille näytetään nykyhetken arvio, joka on laskettu
+// havaitusta pilvisyydestä, kuten Mistä arvio syntyy -kortissakin.
+const isNow = h => !h || h.time_tag===hours[0]?.time_tag;
+const hourLabel = h => isNow(h) ? 'Nyt' : `Klo ${hhmm(h.time_tag)}`;
+const hourChance = h => (isNow(h) ? latest?.aurora_chance : h.chance) ?? 'ei Kp-ennustetta';
+const hourTitle = h => `${hourLabel(h)}: ${hourChance(h)}`;
 // Koko kuvaus palkin ruudunlukijanimeksi.
 function hourDetail(h) {
   return [
@@ -69,7 +72,7 @@ export const hourClass = h => `hour l${h.chance==null?'x':LEVELS.indexOf(h.chanc
 let hours=[];
 function selectHour(i) {
   const h=hours[i]; if(!h||h.time_tag===state.hour) return;
-  state.hour=h.time_tag; el('hour-detail').textContent=hourTitle(h); renderFactors(h);
+  state.hour=h.time_tag; renderSelection(h);
   [...el('hours').children].forEach((x,n)=>x.setAttribute('aria-pressed',String(n===i)));
 }
 function hourAt(e) {
@@ -88,8 +91,8 @@ function hourly(w) {
     : 'Ei revontulille otollista hetkeä seuraavan 24 tunnin aikana';
   el('best-window').classList.toggle('none',!b);
   const selected=w.hourly.find(h=>h.time_tag===state.hour) ?? w.hourly.find(h=>h.time_tag===b?.start);
-  el('hour-detail').textContent=selected?hourTitle(selected):'';
-  renderFactors(selected);
+  renderSelection(selected);
+  reserveHeadingHeight();
   el('hours').replaceChildren(...w.hourly.map(h=>{
     const btn=document.createElement('button'), bar=document.createElement('i'), label=document.createElement('small');
     const hour=new Date(h.time_tag).getHours();
@@ -152,21 +155,41 @@ function factors(w, h) {
     factor('Aurinkotuuli', `Ei ennustetta · nyt ${w.solar_wind_speed_kms ?? '–'} km/s, Bz ${w.bz_nt ?? '–'} nT`, null, 'bz'),
   ].filter(Boolean);
 }
-let latest=null;
-function renderFactors(h) {
-  if(!latest) return;
-  const now=!h || h.time_tag===latest.hourly[0]?.time_tag;
-  el('factors-title').textContent=now?'Mistä arvio syntyy nyt':`Mistä arvio syntyy klo ${hhmm(h.time_tag)}`;
-  el('factors').replaceChildren(...factors(latest,h));
+let latest=null, selectedHour=null;
+// Otsikko, sen väri ja rajoitteet aikajanalta valitulle tunnille.
+function renderHeading(h) {
+  const w=latest, chance=hourChance(h), limits=isNow(h)?w.aurora_limits:h.limits;
+  const b=document.createElement('b'); b.textContent=chance;
+  el('aurora').replaceChildren(`${hourLabel(h)}: `,b);
+  el('aurora-verdict').className=`verdict ${chanceTone(chance)}`;
+  el('aurora-eyebrow').textContent=`Revontuliarvio · ${placeLabel()}${limits.length?` · rajoittaa: ${limits.join(', ')}`:''}`;
 }
+// Otsikko ja Mistä arvio syntyy -kortti seuraavat aikajanalta valittua tuntia.
+function renderSelection(h) {
+  if(!latest) return;
+  selectedHour=h;
+  renderHeading(h);
+  const now=isNow(h);
+  el('factors-title').textContent=now?'Mistä arvio syntyy nyt':`Mistä arvio syntyy klo ${hhmm(h.time_tag)}`;
+  el('factors').replaceChildren(...factors(latest,now?null:h));
+}
+// Otsikko ja rajoitteet ovat aikajanan yläpuolella, joten niiden korkeus varataan pisimmän tunnin mukaan:
+// muuten aikajana hyppisi sormen alla, kun teksti vaihtuu liu'utettaessa yhdeltä riviltä kahdelle.
+function reserveHeadingHeight() {
+  const parts=[el('aurora-eyebrow'),el('aurora')];
+  if(!latest||!hours.length||!parts[1].offsetParent) return;
+  for(const p of parts) p.style.minHeight='';
+  const max=parts.map(()=>0);
+  for(const h of hours) {renderHeading(h); parts.forEach((p,i)=>{max[i]=Math.max(max[i],p.offsetHeight);});}
+  renderHeading(selectedHour);
+  parts.forEach((p,i)=>{p.style.minHeight=`${max[i]}px`;});
+}
+addEventListener('resize',reserveHeadingHeight);
+document.addEventListener('viewchange',e=>{if(e.detail==='revontulet') reserveHeadingHeight();});
 
 export async function weather() {
   try {
     const w = await json(`/api/spaceweather?lat=${state.lat}&lon=${state.lon}`);
-    const now=document.createElement('b'); now.textContent=w.aurora_chance;
-    el('aurora').replaceChildren(`Klo ${hhmm(w.updated)}: `,now);
-    el('aurora-verdict').className=`verdict ${chanceTone(w.aurora_chance)}`;
-    el('aurora-eyebrow').textContent=`Revontuliarvio · ${placeLabel()}${w.aurora_limits.length?` · rajoittaa: ${w.aurora_limits.join(', ')}`:''}`;
     latest=w;
     hourly(w);
     drawKp(el('kp-chart'),w);
