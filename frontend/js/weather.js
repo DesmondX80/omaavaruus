@@ -156,13 +156,14 @@ function factors(w, h) {
   ].filter(Boolean);
 }
 let latest=null, selectedHour=null;
-// Otsikko, sen väri ja rajoitteet aikajanalta valitulle tunnille.
+// Otsikko, sen väri ja rajoitteet omalla rivillään aikajanalta valitulle tunnille.
 function renderHeading(h) {
   const w=latest, chance=hourChance(h), limits=isNow(h)?w.aurora_limits:h.limits;
   const b=document.createElement('b'); b.textContent=chance;
   el('aurora').replaceChildren(`${hourLabel(h)}: `,b);
   el('aurora-verdict').className=`verdict ${chanceTone(chance)}`;
-  el('aurora-eyebrow').textContent=`Revontuliarvio · ${placeLabel()}${limits.length?` · rajoittaa: ${limits.join(', ')}`:''}`;
+  el('aurora-eyebrow').textContent=`Revontuliarvio · ${placeLabel()}`;
+  el('aurora-limits').textContent=limits.length?`Rajoittaa: ${limits.join(', ')}`:'';
 }
 // Otsikko ja Mistä arvio syntyy -kortti seuraavat aikajanalta valittua tuntia.
 function renderSelection(h) {
@@ -176,7 +177,7 @@ function renderSelection(h) {
 // Otsikko ja rajoitteet ovat aikajanan yläpuolella, joten niiden korkeus varataan pisimmän tunnin mukaan:
 // muuten aikajana hyppisi sormen alla, kun teksti vaihtuu liu'utettaessa yhdeltä riviltä kahdelle.
 function reserveHeadingHeight() {
-  const parts=[el('aurora-eyebrow'),el('aurora')];
+  const parts=[el('aurora-limits'),el('aurora')];
   if(!latest||!hours.length||!parts[1].offsetParent) return;
   for(const p of parts) p.style.minHeight='';
   const max=parts.map(()=>0);
