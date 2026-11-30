@@ -75,6 +75,18 @@ function hourAt(e) {
 // Kosketus siepataan palkille, jotta liu'utus jatkuu, vaikka sormi valuisi palkin ylä- tai alapuolelle.
 el('hours').addEventListener('pointerdown',e=>{el('hours').setPointerCapture(e.pointerId); selectHour(hourAt(e));});
 el('hours').addEventListener('pointermove',e=>selectHour(hourAt(e)));
+// Tunnin tiedot ovat aikajanan yläpuolella, joten niiden korkeus varataan pisimmän tunnin mukaan:
+// muuten aikajana hyppisi sormen alla, kun tekstin rivimäärä vaihtuu liu'utettaessa.
+function reserveDetailHeight() {
+  const d=el('hour-detail'), text=d.textContent;
+  if(!hours.length||!d.offsetParent) return;
+  d.style.minHeight='';
+  let max=0;
+  for(const h of hours) {d.textContent=hourDetail(h); max=Math.max(max,d.offsetHeight);}
+  d.textContent=text; d.style.minHeight=`${max}px`;
+}
+addEventListener('resize',reserveDetailHeight);
+document.addEventListener('viewchange',e=>{if(e.detail==='revontulet') reserveDetailHeight();});
 function hourly(w) {
   hours=w.hourly;
   el('hourly').hidden=!w.hourly.length;
@@ -85,6 +97,7 @@ function hourly(w) {
   el('best-window').classList.toggle('none',!b);
   const selected=w.hourly.find(h=>h.time_tag===state.hour) ?? w.hourly.find(h=>h.time_tag===b?.start);
   el('hour-detail').textContent=selected?hourDetail(selected):'';
+  reserveDetailHeight();
   el('hours').replaceChildren(...w.hourly.map(h=>{
     const btn=document.createElement('button'), bar=document.createElement('i'), label=document.createElement('small');
     const hour=new Date(h.time_tag).getHours();
