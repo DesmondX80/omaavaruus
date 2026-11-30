@@ -65,7 +65,7 @@ export const hourClass = h => `hour l${h.chance==null?'x':LEVELS.indexOf(h.chanc
 let hours=[];
 function selectHour(i) {
   const h=hours[i]; if(!h||h.time_tag===state.hour) return;
-  state.hour=h.time_tag; el('hour-detail').textContent=hourDetail(h);
+  state.hour=h.time_tag; el('hour-detail').textContent=hourDetail(h); renderFactors(h);
   [...el('hours').children].forEach((x,n)=>x.setAttribute('aria-pressed',String(n===i)));
 }
 function hourAt(e) {
@@ -98,6 +98,7 @@ function hourly(w) {
   const selected=w.hourly.find(h=>h.time_tag===state.hour) ?? w.hourly.find(h=>h.time_tag===b?.start);
   el('hour-detail').textContent=selected?hourDetail(selected):'';
   reserveDetailHeight();
+  renderFactors(selected);
   el('hours').replaceChildren(...w.hourly.map(h=>{
     const btn=document.createElement('button'), bar=document.createElement('i'), label=document.createElement('small');
     const hour=new Date(h.time_tag).getHours();
@@ -122,30 +123,60 @@ function factor(title, detail, level, info) {
   return row;
 }
 
-function factors(w) {
+// Pilvisyys, valoisuus ja Kuu ovat samat tekijät nyt ja ennustetuilla tunneilla.
+function cloudFactor(cloud, detail) {
+  return cloud==null
+    ? factor('Pilvisyys', 'Pilvisyystietoa ei saatu, joten arvio ei huomioi pilviä', pill('Ei tietoa','off'), 'clouds')
+    : factor(`Pilvisyys ${Math.round(cloud)} %`, detail, cloud>90?pill('Estää','bad'):cloud>30?pill('Heikentää','mid'):pill('Ei haittaa','good'), 'clouds');
+}
+const lightFactor = (light, sunAlt) =>
+  factor('Valoisuus', `${light} (Aurinko ${num(sunAlt)}°)`, light==='Valoisaa'?pill('Liian valoisaa','bad'):light==='Hämärää'?pill('Heikentää','mid'):pill('Pimeää','good'), 'light');
+const moonFactor = (illumination, alt) =>
+  factor(`Kuu ${Math.round(illumination*100)} %`, alt>0?'Horisontin yläpuolella':'Horisontin alapuolella', alt>0&&illumination>=0.5?pill('Himmentää','mid'):pill('Ei häiritse','good'));
+const ovationFactor = (w, chance) =>
+  factor('OVATION-malli', `Yläpuolella ${w.ovation.probability} %, lähistöllä ${w.ovation.nearby} %`, pill(chance,chanceTone(chance)), 'ovation');
+
+// Arvion tekijät aikajanalta valitulle tunnille. Kuluva tunti näyttää nykyhetken havainnot,
+// tulevat tunnit Kp- ja pilvisyysennusteen. Aurinkotuulesta ei ole ennustetta, joten siitä näytetään nykyarvo.
+function factors(w, h) {
   const where=state.place?state.place.name:state.gps?`oma sijainti (±${Math.round(state.gps.accuracy)} m)`:'oletussijainti';
-  const cloud=w.cloud_cover_pct;
-  const bright=w.moon_alt>0&&w.moon_illumination>=0.5;
-  return [
-    w.ovation && factor('OVATION-malli', `Yläpuolella ${w.ovation.probability} %, lähistöllä ${w.ovation.nearby} %`, pill(w.aurora_chance_geomagnetic,chanceTone(w.aurora_chance_geomagnetic)), 'ovation'),
+  if(!h || h.time_tag===w.hourly[0]?.time_tag) return [
+    w.ovation && ovationFactor(w, w.aurora_chance_geomagnetic),
     factor(`Kp-indeksi ${num(w.kp_now,1)}`, `${w.g_label} · pelkän Kp:n perusteella: ${w.aurora_chance_kp.toLowerCase()}`, pill(w.aurora_chance_kp,chanceTone(w.aurora_chance_kp)), 'kp'),
-    cloud==null
-      ? factor('Pilvisyys', 'Pilvisyystietoa ei saatu, joten arvio ei huomioi pilviä', pill('Ei tietoa','off'), 'clouds')
-      : factor(`Pilvisyys ${Math.round(cloud)} %`, `${w.cloud_label} · ${where} · ${w.cloud_provider}`, cloud>90?pill('Estää','bad'):cloud>30?pill('Heikentää','mid'):pill('Ei haittaa','good'), 'clouds'),
-    factor('Valoisuus', `${w.light} (Aurinko ${num(w.sun_alt)}°)`, w.light==='Valoisaa'?pill('Liian valoisaa','bad'):w.light==='Hämärää'?pill('Heikentää','mid'):pill('Pimeää','good'), 'light'),
-    factor(`Kuu ${Math.round(w.moon_illumination*100)} %`, w.moon_alt>0?'Horisontin yläpuolella':'Horisontin alapuolella', bright?pill('Himmentää','mid'):pill('Ei häiritse','good')),
+    cloudFactor(w.cloud_cover_pct, `${w.cloud_label} · ${where} · ${w.cloud_provider}`),
+    lightFactor(w.light, w.sun_alt),
+    moonFactor(w.moon_illumination, w.moon_alt),
     factor(`Aurinkotuuli ${w.solar_wind_speed_kms ?? '–'} km/s`, `Bz ${w.bz_nt ?? '–'} nT`, w.bz_nt==null?null:w.bz_nt<0?pill('Bz etelään','good'):pill('Bz pohjoiseen','off'), 'bz'),
   ].filter(Boolean);
+  const byKp=h.model==='Kp';
+  return [
+    h.model==='OVATION' && w.ovation && ovationFactor(w, h.chance_geomagnetic),
+    h.kp==null
+      ? h.model!=='OVATION' && factor('Kp-ennuste', 'Tälle tunnille ei ole Kp-ennustetta', pill('Ei tietoa','off'), 'kp')
+      : factor(`Kp-ennuste ${num(h.kp,1)}`, byKp?`NOAA:n kolmen tunnin ennuste · pelkän Kp:n perusteella: ${h.chance_geomagnetic.toLowerCase()}`:'NOAA:n kolmen tunnin ennuste',
+          byKp?pill(h.chance_geomagnetic,chanceTone(h.chance_geomagnetic)):null, 'kp'),
+    cloudFactor(h.cloud_cover, `Ennuste · ${where} · ${w.cloud_provider}`),
+    lightFactor(h.light, h.sun_alt),
+    moonFactor(h.moon_illumination, h.moon_alt),
+    factor('Aurinkotuuli', `Ei ennustetta · nyt ${w.solar_wind_speed_kms ?? '–'} km/s, Bz ${w.bz_nt ?? '–'} nT`, null, 'bz'),
+  ].filter(Boolean);
+}
+let latest=null;
+function renderFactors(h) {
+  if(!latest) return;
+  const now=!h || h.time_tag===latest.hourly[0]?.time_tag;
+  el('factors-title').textContent=now?'Mistä arvio syntyy nyt':`Mistä arvio syntyy klo ${hhmm(h.time_tag)}`;
+  el('factors').replaceChildren(...factors(latest,h));
 }
 
 export async function weather() {
   try {
     const w = await json(`/api/spaceweather?lat=${state.lat}&lon=${state.lon}`);
     const now=document.createElement('b'); now.textContent=w.aurora_chance;
-    el('aurora').replaceChildren('Nyt: ',now);
+    el('aurora').replaceChildren(`Klo ${hhmm(w.updated)}: `,now);
     el('aurora-verdict').className=`verdict ${chanceTone(w.aurora_chance)}`;
     el('aurora-eyebrow').textContent=`Revontuliarvio · ${placeLabel()}${w.aurora_limits.length?` · rajoittaa: ${w.aurora_limits.join(', ')}`:''}`;
-    el('factors').replaceChildren(...factors(w));
+    latest=w;
     hourly(w);
     drawKp(el('kp-chart'),w);
     publish('weather',{...w, fetched:Date.now()});
