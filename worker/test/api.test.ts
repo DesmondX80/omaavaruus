@@ -255,6 +255,7 @@ describe("reitit", () => {
     expect((await get("/api/sky/object?name=Olematon")).status).toBe(404);
   });
 
+  // Laskenta vie paikallisesti alle sekunnin, mutta CI-koneella se on ylittänyt oletusrajan 5 s.
   it("laskee taivaan tapahtumat ja niiden näkyvyyden paikalta", async () => {
     const from = new Date("2026-11-12T17:00:00Z");
     const oulu = getEvents(65, 25.5, from).events;
@@ -288,7 +289,7 @@ describe("reitit", () => {
     expect(parts[2].map((e) => e.type)).toEqual(["solar_eclipse"]);
     const merged = parts.flat().map((e) => e.title + e.time).sort();
     expect(merged).toEqual(oulu.map((e) => e.title + e.time).sort());
-  });
+  }, 30_000);
 
   it("laskee aurinkotuulen kymmenen minuutin keskiarvot aktiivisesta satelliitista", () => {
     const now = Date.parse("2026-11-12T22:15:00Z");
