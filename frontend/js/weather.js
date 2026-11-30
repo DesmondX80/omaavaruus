@@ -52,7 +52,8 @@ const moonText=h=>`Kuu ${Math.round(h.moon_illumination*100)} % valaistu, ${h.mo
 // Kuluva tunti on aikajanan ensimmäinen palkki. Sille näytetään nykyhetken arvio, joka on laskettu
 // havaitusta pilvisyydestä, kuten Mistä arvio syntyy -kortissakin.
 const isNow = h => !h || h.time_tag===hours[0]?.time_tag;
-const hourLabel = h => isNow(h) ? 'Nyt' : `Klo ${hhmm(h.time_tag)}`;
+// Otsikossa pelkkä kellonaika ilman etunollaa, esim. 3.00.
+const hourLabel = h => isNow(h) ? 'Nyt' : hhmm(h.time_tag).replace(/^0/,'');
 const hourChance = h => (isNow(h) ? latest?.aurora_chance : h.chance) ?? 'ei Kp-ennustetta';
 const hourTitle = h => `${hourLabel(h)}: ${hourChance(h)}`;
 // Koko kuvaus palkin ruudunlukijanimeksi.
