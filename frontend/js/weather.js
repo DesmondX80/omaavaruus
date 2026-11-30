@@ -49,9 +49,13 @@ function drawKp(svg,w) {
   svg.append(svgEl('text',{x:x(now)+3,y:T+4,fill:'#5ed6ff','font-size':9},'nyt'));
 }
 const moonText=h=>`Kuu ${Math.round(h.moon_illumination*100)} % valaistu, ${h.moon_alt>0?'horisontin yläpuolella':'horisontin alapuolella'}`;
+// Valitun tunnin arvio aikajanan yläpuolella; tekijät näkyvät Mistä arvio syntyy -kortissa.
+// Kuluva tunti on aikajanan ensimmäinen palkki, ja sen arvio alkaa sanalla Nyt.
+const hourTitle = h => `${h.time_tag===hours[0]?.time_tag?'Nyt':`Klo ${hhmm(h.time_tag)}`}: ${h.chance ?? 'ei Kp-ennustetta'}`;
+// Koko kuvaus palkin ruudunlukijanimeksi.
 function hourDetail(h) {
   return [
-    `Klo ${hhmm(h.time_tag)}: ${h.chance ?? 'ei Kp-ennustetta'}`,
+    hourTitle(h),
     h.model==='OVATION'?'OVATION-malli':h.kp==null?null:`Kp ${num(h.kp,1)}`,
     h.cloud_cover==null?'pilvisyys ei tiedossa':`pilvisyys ${Math.round(h.cloud_cover)} %`,
     `${h.light.toLowerCase()} (Aurinko ${num(h.sun_alt)}°)`,
@@ -65,7 +69,7 @@ export const hourClass = h => `hour l${h.chance==null?'x':LEVELS.indexOf(h.chanc
 let hours=[];
 function selectHour(i) {
   const h=hours[i]; if(!h||h.time_tag===state.hour) return;
-  state.hour=h.time_tag; el('hour-detail').textContent=hourDetail(h); renderFactors(h);
+  state.hour=h.time_tag; el('hour-detail').textContent=hourTitle(h); renderFactors(h);
   [...el('hours').children].forEach((x,n)=>x.setAttribute('aria-pressed',String(n===i)));
 }
 function hourAt(e) {
@@ -75,18 +79,6 @@ function hourAt(e) {
 // Kosketus siepataan palkille, jotta liu'utus jatkuu, vaikka sormi valuisi palkin ylä- tai alapuolelle.
 el('hours').addEventListener('pointerdown',e=>{el('hours').setPointerCapture(e.pointerId); selectHour(hourAt(e));});
 el('hours').addEventListener('pointermove',e=>selectHour(hourAt(e)));
-// Tunnin tiedot ovat aikajanan yläpuolella, joten niiden korkeus varataan pisimmän tunnin mukaan:
-// muuten aikajana hyppisi sormen alla, kun tekstin rivimäärä vaihtuu liu'utettaessa.
-function reserveDetailHeight() {
-  const d=el('hour-detail'), text=d.textContent;
-  if(!hours.length||!d.offsetParent) return;
-  d.style.minHeight='';
-  let max=0;
-  for(const h of hours) {d.textContent=hourDetail(h); max=Math.max(max,d.offsetHeight);}
-  d.textContent=text; d.style.minHeight=`${max}px`;
-}
-addEventListener('resize',reserveDetailHeight);
-document.addEventListener('viewchange',e=>{if(e.detail==='revontulet') reserveDetailHeight();});
 function hourly(w) {
   hours=w.hourly;
   el('hourly').hidden=!w.hourly.length;
@@ -96,8 +88,7 @@ function hourly(w) {
     : 'Ei revontulille otollista hetkeä seuraavan 24 tunnin aikana';
   el('best-window').classList.toggle('none',!b);
   const selected=w.hourly.find(h=>h.time_tag===state.hour) ?? w.hourly.find(h=>h.time_tag===b?.start);
-  el('hour-detail').textContent=selected?hourDetail(selected):'';
-  reserveDetailHeight();
+  el('hour-detail').textContent=selected?hourTitle(selected):'';
   renderFactors(selected);
   el('hours').replaceChildren(...w.hourly.map(h=>{
     const btn=document.createElement('button'), bar=document.createElement('i'), label=document.createElement('small');
