@@ -19,7 +19,7 @@ function project(alt, az, radius = ((90 - alt) / 90) * R) {
   return [CX + radius * Math.sin(rad), CY - radius * Math.cos(rad)];
 }
 
-const clock = (time) => new Date(time).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
+const clock = (time) => new Date(time).toLocaleTimeString("fi-FI", { hour: "numeric", minute: "2-digit" });
 
 /**
  * Ylilennon taivaan radan osuus aikaväliltä [from, to] pisteinä [korkeus, atsimuutti] (ks. worker/src/iss.ts, sky_track).

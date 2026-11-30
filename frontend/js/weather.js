@@ -35,7 +35,7 @@ function drawKp(svg,w) {
     const p=bins.get(t); if(!p) continue;
     const future=p.kind!=='observed', h=Math.max(1.5,y(0)-y(p.kp));
     const bar=svgEl('rect',{x:x(t)+0.6,y:y(0)-h,width:bw-1.2,height:h,fill:kpColor(p.kp),opacity:future?0.45:0.9,rx:1});
-    bar.append(svgEl('title',{},`${new Date(t).toLocaleString('fi-FI',{weekday:'short',hour:'2-digit',minute:'2-digit'})}: Kp ${num(p.kp,1)}${future?' (ennuste)':''}`));
+    bar.append(svgEl('title',{},`${new Date(t).toLocaleString('fi-FI',{weekday:'short',hour:'numeric',minute:'2-digit'})}: Kp ${num(p.kp,1)}${future?' (ennuste)':''}`));
     svg.append(bar);
   }
   // Päivämäärät paikallisen keskiyön kohdalle.
@@ -52,8 +52,8 @@ const moonText=h=>`Kuu ${Math.round(h.moon_illumination*100)} % valaistu, ${h.mo
 // Kuluva tunti on aikajanan ensimmäinen palkki. Sille näytetään nykyhetken arvio, joka on laskettu
 // havaitusta pilvisyydestä, kuten Mistä arvio syntyy -kortissakin.
 const isNow = h => !h || h.time_tag===hours[0]?.time_tag;
-// Otsikossa pelkkä kellonaika ilman etunollaa, esim. 3.00.
-const hourLabel = h => isNow(h) ? 'Nyt' : hhmm(h.time_tag).replace(/^0/,'');
+// Otsikossa pelkkä kellonaika, esim. 3.00.
+const hourLabel = h => isNow(h) ? 'Nyt' : hhmm(h.time_tag);
 const hourChance = h => (isNow(h) ? latest?.aurora_chance : h.chance) ?? 'ei Kp-ennustetta';
 const hourTitle = h => `${hourLabel(h)}: ${hourChance(h)}`;
 // Koko kuvaus palkin ruudunlukijanimeksi.
@@ -99,7 +99,7 @@ function hourly(w) {
     const hour=new Date(h.time_tag).getHours();
     btn.type='button'; btn.className=hourClass(h);
     btn.setAttribute('aria-label',hourDetail(h)); btn.setAttribute('aria-pressed',String(h===selected));
-    label.textContent=hour%3===0?String(hour).padStart(2,'0'):'';
+    label.textContent=hour%3===0?String(hour):'';
     btn.append(bar,label);
     return btn;
   }));

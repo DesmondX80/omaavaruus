@@ -33,7 +33,7 @@ function renderAurora() {
   renderOutlook();
   el('now-hours').replaceChildren(...w.hourly.map(h=>{
     const cell=document.createElement('span'), bar=document.createElement('i'), label=document.createElement('small'), hour=new Date(h.time_tag).getHours();
-    cell.className=hourClass(h); label.textContent=hour%3===0 ? String(hour).padStart(2,'0') : ''; cell.append(bar,label); return cell;
+    cell.className=hourClass(h); label.textContent=hour%3===0 ? String(hour) : ''; cell.append(bar,label); return cell;
   }));
   const stat=(value,label)=>{const d=document.createElement('div'), b=document.createElement('b'), s=document.createElement('span'); d.className='stat'; b.textContent=value; s.textContent=label; d.append(b,s); return d;};
   el('now-stats').replaceChildren(

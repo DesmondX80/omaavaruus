@@ -136,7 +136,7 @@ function draw() {
 }
 
 function renderText(planets, time) {
-  el('solar-time-label').textContent=`${new Date(time).toLocaleString('fi-FI',{weekday:'short',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})} · ${relative(offset)}`;
+  el('solar-time-label').textContent=`${new Date(time).toLocaleString('fi-FI',{weekday:'short',day:'numeric',month:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})} · ${relative(offset)}`;
   const slider=el('solar-offset');
   if(document.activeElement!==slider || playing) slider.value=String(Math.round(offset/DAY));
   el('solar-play').textContent=playing ? '❚❚' : '▶';

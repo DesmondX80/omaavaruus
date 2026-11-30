@@ -4,7 +4,8 @@ export const state = {lat:65.0121, lon:25.4651, offset:0, hour:null, place:null,
 export const el = id => document.getElementById(id);
 const API = (window.OMAVARUUS_API || "").replace(/\/$/, "");
 export const fmt = d => d ? new Date(d).toLocaleString('fi-FI') : 'Aika tarkentuu';
-export const hhmm=d=>new Date(d).toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'});
+// Kellonaika ilman etunollaa, esim. 9.05.
+export const hhmm=d=>new Date(d).toLocaleTimeString('fi-FI',{hour:'numeric',minute:'2-digit'});
 export const num=(v,digits=0)=>v.toLocaleString('fi-FI',{maximumFractionDigits:digits});
 // Service worker merkitsee välimuistista palautetun API-vastauksen X-Cached-At-otsakkeella (ks. sw.js).
 function showOffline(cachedAt) {
