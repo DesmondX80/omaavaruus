@@ -51,7 +51,8 @@ jobs:
           echo "APK=android/$apk" >> "$GITHUB_ENV"
           if [ -f keystore.properties ]; then
             # Sormenjäljen pitää vastata desmondx80.github.io/.well-known/assetlinks.json -tiedostoa
-            "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | tee /dev/stderr \
+            apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+            "$apksigner" verify --print-certs "$apk" | tee /dev/stderr \
               | grep -qi "SHA-256 digest: 08d1cdf636da2588a88a5f18c74e3be23f9bea758d767c705d2d4b0722ec78d3" \
               || { echo "::error::APK:n allekirjoitus ei vastaa assetlinks.json-sormenjälkeä"; exit 1; }
           fi
