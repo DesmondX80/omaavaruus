@@ -1,0 +1,73 @@
+name: Android
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "worker/package.json", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", "worker/package.json", ".github/workflows/android.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Aseta julkaisuavain
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            if [ "${{ github.event_name }}" = release ]; then
+              echo "::error::Julkaisu vaatii salaisuudet ANDROID_KEYSTORE_BASE64 ja ANDROID_KEYSTORE_PASSWORD"; exit 1
+            fi
+            echo "::notice::Ei julkaisuavainta (esim. forkin PR), APK jää allekirjoittamatta"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=omaavaruus"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > keystore.properties
+      - run: ./gradlew --no-daemon assembleRelease
+      - name: Tarkista APK
+        run: |
+          apk=$(ls app/build/outputs/apk/release/omaavaruus-*-release*.apk)
+          echo "APK=android/$apk" >> "$GITHUB_ENV"
+          if [ -f keystore.properties ]; then
+            # Sormenjäljen pitää vastata desmondx80.github.io/.well-known/assetlinks.json -tiedostoa
+            "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | tee /dev/stderr \
+              | grep -qi "SHA-256 digest: 08d1cdf636da2588a88a5f18c74e3be23f9bea758d767c705d2d4b0722ec78d3" \
+              || { echo "::error::APK:n allekirjoitus ei vastaa assetlinks.json-sormenjälkeä"; exit 1; }
+          fi
+      - name: Varmista, että versio vastaa julkaisun tagia
+        if: github.event_name == 'release'
+        run: |
+          v=$(jq -r .version ../worker/package.json)
+          [ "v$v" = "${{ github.event.release.tag_name }}" ] \
+            || { echo "::error::worker/package.json on $v, tagi ${{ github.event.release.tag_name }}"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: ${{ env.APK }}
+      - name: Liitä APK julkaisuun
+        if: github.event_name == 'release'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "$APK" --clobber

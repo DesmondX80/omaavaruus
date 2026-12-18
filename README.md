@@ -56,6 +56,11 @@ luetaan tiedostosta `android/keystore.properties` (`storeFile`, `storePassword`,
 joka ei ole versionhallinnassa. Ilman sitä syntyy allekirjoittamaton APK; `./gradlew assembleDebug` tekee
 debug-avaimella allekirjoitetun version.
 
+GitHub Actions (`.github/workflows/android.yml`) kääntää APK:n, kun `android/` tai versio muuttuu, ja liittää
+allekirjoitetun APK:n jokaiseen julkaistuun GitHub-releaseen. Avain on repon salaisuuksissa
+`ANDROID_KEYSTORE_BASE64` (base64-koodattu .jks) ja `ANDROID_KEYSTORE_PASSWORD`. Julkaisussa tarkistetaan, että
+tagi vastaa `worker/package.json`-versiota ja allekirjoitus `assetlinks.json`-sormenjälkeä.
+
 Jotta sovellus aukeaa ilman osoitepalkkia, osoitteessa `https://desmondx80.github.io/.well-known/assetlinks.json`
 pitää olla julkaisuavaimen SHA-256-sormenjälki (paketti `io.github.desmondx80.omaavaruus`).
 
