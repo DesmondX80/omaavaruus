@@ -41,6 +41,24 @@ yksityiskohdat. Paikan valinta ja kaikki ilmoitusasetukset avautuvat yläpalkist
 - **Revontuli-ilmoitukset**: push-ilmoitus puhelimeen, kun revontuliarvio valitussa paikassa on vähintään käyttäjän valitsemalla rajalla. Worker tarkistaa tilanteen 15 minuutin välein (Cron Trigger) ja säilyttää tilaukset Workers KV:ssä.
 - **Laukaisut**: RocketLaunch.Live, seuraavat laukaisut ja lähtölaskenta sekä linkki laukaisun sivulle, josta löytyy suoratoisto. Laukaisut näkyvät kalenterissa taivaan tapahtumien kanssa samalla aikajanalla. Suosikkitoimijat (tallennetaan selaimeen) merkitään tähdellä, kalenterin voi rajata niihin ja niiden laukaisuista voi saada push-ilmoituksen noin tuntia ennen.
 
+## Android-sovellus (APK)
+
+`android/` on Trusted Web Activity -sovellus: APK avaa julkaistun sivun Chromessa koko näytölle, joten
+push-ilmoitukset, paikannus ja kamera toimivat kuten PWA:ssa, ja sivuston päivitykset näkyvät ilman uutta APK:ta.
+Versio luetaan `worker/package.json`-tiedostosta.
+
+```bash
+make apk   # android/app/build/outputs/apk/release/omaavaruus-<versio>-release.apk
+```
+
+Kääntäminen vaatii Android SDK:n (`android/local.properties`: `sdk.dir=...`) ja JDK 17+. Julkaisuavain
+luetaan tiedostosta `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`),
+joka ei ole versionhallinnassa. Ilman sitä syntyy allekirjoittamaton APK; `./gradlew assembleDebug` tekee
+debug-avaimella allekirjoitetun version.
+
+Jotta sovellus aukeaa ilman osoitepalkkia, osoitteessa `https://desmondx80.github.io/.well-known/assetlinks.json`
+pitää olla julkaisuavaimen SHA-256-sormenjälki (paketti `io.github.desmondx80.omaavaruus`).
+
 ## Rakenne
 
 ```

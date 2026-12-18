@@ -1,4 +1,4 @@
-.PHONY: install dev test deploy
+.PHONY: install dev test deploy apk
 
 install:
 	cd worker && npm ci
@@ -12,3 +12,7 @@ test: install
 
 deploy: install
 	cd worker && npm run deploy
+
+# Android-sovellus (TWA): android/app/build/outputs/apk/release/omaavaruus-<versio>-release.apk
+apk:
+	cd android && ./gradlew assembleRelease

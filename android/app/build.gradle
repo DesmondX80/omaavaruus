@@ -1,0 +1,67 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id "com.android.application"
+}
+
+// Sovelluksen versio tulee samasta paikasta kuin muualla: worker/package.json.
+def appVersion = new JsonSlurper().parse(rootProject.file("../worker/package.json")).version
+def (major, minor, patch) = appVersion.tokenize(".").collect { it as int }
+
+// Julkaisuavain luetaan android/keystore.properties-tiedostosta (ei versionhallinnassa).
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
+def siteUrl = "https://desmondx80.github.io/omaavaruus/"
+
+android {
+    namespace "io.github.desmondx80.omaavaruus"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "io.github.desmondx80.omaavaruus"
+        minSdk 23
+        targetSdk 36
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
+
+        manifestPlaceholders = [
+            siteUrl: siteUrl,
+            siteHost: "desmondx80.github.io",
+        ]
+        resValue "string", "asset_statements",
+            "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://desmondx80.github.io\\\"}}]"
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreProps["storeFile"]) {
+                storeFile file(keystoreProps["storeFile"])
+                storePassword keystoreProps["storePassword"]
+                keyAlias keystoreProps["keyAlias"]
+                keyPassword keystoreProps["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystoreProps["storeFile"] ? signingConfigs.release : null
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+base {
+    archivesName = "omaavaruus-${appVersion}"
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.6.2"
+}
