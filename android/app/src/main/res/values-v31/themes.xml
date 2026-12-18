@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: järjestelmän oma splash on pelkkä musta pohja; kuvake piirretään
+         SplashLauncherActivityssä, jotta se on joka laitteella samankokoinen ja animoitu. -->
+    <style name="Theme.OmaAvaruus.Launch" parent="Base.OmaAvaruus.Launch">
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_none</item>
+    </style>
+</resources>

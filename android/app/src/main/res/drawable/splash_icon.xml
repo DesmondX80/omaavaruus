@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Käynnistyskuva: sovelluksen kuvake hieman kotinäytön kokoa isompana. Android 8+:ssa
+     mipmap on adaptiivinen, joten se saa saman muodon kuin kotinäytöllä. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="96dp"
+        android:height="96dp"
+        android:drawable="@mipmap/ic_launcher" />
+</layer-list>

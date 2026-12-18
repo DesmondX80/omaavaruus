@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- frontend/icons/icon.svg:n revontulet, tähdet ja tunturit -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group android:translateX="128" android:translateY="128">
+        <path
+            android:fillAlpha="0.9"
+            android:pathData="M112,300 C170,190 250,170 300,215 S380,250 404,170 L404,262 C380,330 320,300 290,285 S180,280 112,372 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0"
+                    android:startY="170"
+                    android:endX="0"
+                    android:endY="372">
+                    <item android:offset="0" android:color="#005ED6FF" />
+                    <item android:offset="0.55" android:color="#FF4ADE80" />
+                    <item android:offset="1" android:color="#264ADE80" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M150,330 C200,260 262,250 300,275 S362,290 384,240"
+            android:strokeAlpha="0.7"
+            android:strokeColor="#5ED6FF"
+            android:strokeLineCap="round"
+            android:strokeWidth="8" />
+        <path
+            android:fillColor="#E8EEFC"
+            android:pathData="M163,150a7,7 0,1 0,14 0a7,7 0,1 0,-14 0Z M257,118a5,5 0,1 0,10 0a5,5 0,1 0,-10 0Z M346,128a6,6 0,1 0,12 0a6,6 0,1 0,-12 0Z M214,196a4,4 0,1 0,8 0a4,4 0,1 0,-8 0Z M314.5,170a3.5,3.5 0,1 0,7 0a3.5,3.5 0,1 0,-7 0Z" />
+        <path
+            android:fillColor="#0D1220"
+            android:pathData="M96,392 L176,352 L232,380 L300,340 L416,392 Z"
+            android:strokeColor="#1D2740"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4" />
+    </group>
+</vector>

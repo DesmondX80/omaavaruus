@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- frontend/icons/icon.svg:n taivas. 512 yksikön kuva on 768 yksikön alueen keskellä
+     (adaptiivisen kuvakkeen näkyvä osa on 72/108 koko alueesta). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <path android:pathData="M0,0h768v768h-768z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="281.6"
+                android:centerY="179.2"
+                android:gradientRadius="512">
+                <item android:offset="0" android:color="#FF16213C" />
+                <item android:offset="0.6" android:color="#FF05070F" />
+                <item android:offset="1" android:color="#FF05070F" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

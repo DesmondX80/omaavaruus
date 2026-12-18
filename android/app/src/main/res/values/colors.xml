@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="background">#05070f</color>
+    <!-- Käynnistysnäkymän tausta: kuvake mustalla pohjalla -->
+    <color name="splash_background">#000000</color>
 </resources>
