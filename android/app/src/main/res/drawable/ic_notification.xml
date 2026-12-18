@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ilmoitusten pieni kuvake: sovelluskuvakkeen revontulikaari, tähdet ja vuoret yksivärisenä -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M112,300 C170,190 250,170 300,215 S380,250 404,170 L404,262 C380,330 320,300 290,285 S180,280 112,372 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M96,412 L176,372 L232,400 L300,360 L416,412 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M170,150m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0 M262,110m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0 M352,128m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
+</vector>
